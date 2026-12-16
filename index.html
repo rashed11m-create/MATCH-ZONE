@@ -2,153 +2,171 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MATCH VAR LIVE</title>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080808;color:white;font-family:Arial}
-header{padding:20px;border-bottom:1px solid #292929;display:flex;justify-content:space-between}
-.logo{font-size:20px;font-weight:bold;letter-spacing:2px}
-.logo span{color:#d6ad55}
-.container{max-width:850px;margin:auto;padding:22px 15px}
-h2{font-size:22px}
-p{color:#999;font-size:13px}
-.panel{background:#151515;border:1px solid #333;border-radius:13px;padding:16px;margin-top:16px}
-input{width:100%;padding:13px;background:#222;border:1px solid #444;border-radius:8px;color:white;margin:8px 0}
-button{background:#222;border:1px solid #555;color:white;padding:13px;border-radius:8px;cursor:pointer}
-button.active,.gold{background:#d6ad55;color:#080808;border-color:#d6ad55}
-.row{display:flex;gap:9px;margin-top:12px}
-.row button{flex:1}
-video{width:100%;background:#000;aspect-ratio:16/9;object-fit:contain;border-radius:8px;margin-top:12px}
-#myId{direction:ltr;color:#d6ad55;font-size:16px;word-break:break-all}
-.status{color:#d6ad55;font-size:13px;margin-top:12px}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header{padding:20px;border-bottom:1px solid #333;font-weight:bold;letter-spacing:2px}
+span{color:#d6ad55}
+main{max-width:750px;margin:auto;padding:20px}
+.box{background:#171717;border:1px solid #333;border-radius:12px;padding:17px;margin:15px 0}
+button,input{padding:13px;border-radius:8px;border:1px solid #444;background:#222;color:white}
+button{cursor:pointer;flex:1}
+.gold{background:#d6ad55;color:black}
+.row{display:flex;gap:10px;margin-top:12px}
+video{width:100%;background:black;aspect-ratio:16/9;margin-top:12px}
+input{width:100%;margin-top:12px}
+.status{color:#d6ad55;margin-top:12px;font-size:13px}
 .hidden{display:none}
-footer{text-align:center;color:#555;padding:30px;font-size:11px}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">MATCH <span>VAR</span> LIVE</div>
- <div style="color:#aaa;font-size:12px">SYSTEM</div>
-</header>
-<div class="container">
- <h2>غرفة التحكم</h2>
- <p>نظام البث ومراجعة لقطات المباراة</p>
- <div class="panel">
-  <h3>اختيار الجهاز</h3>
-  <div class="row">
-   <button onclick="setMode('camera',1)">آيفون — CAMERA 01</button>
-   <button onclick="setMode('camera',2)">آيفون — CAMERA 02</button>
-  </div>
-  <button style="width:100%;margin-top:10px" onclick="setMode('viewer')">آيباد — شاشة المراجعة</button>
- </div>
- <div id="cameraPanel" class="panel hidden">
-  <h3 id="cameraTitle">CAMERA 01</h3>
-  <p>رمز الكاميرا لمشاركته مع الآيباد:</p>
-  <div id="myId">جاري الاتصال...</div>
-  <video id="localVideo" autoplay muted playsinline></video>
-  <div class="row">
-   <button class="gold" onclick="startCamera()">تشغيل الكاميرا</button>
-   <button onclick="stopCamera()">إيقاف الكاميرا</button>
-  </div>
-  <div id="cameraStatus" class="status">بانتظار التشغيل</div>
- </div>
- <div id="viewerPanel" class="panel hidden">
-  <h3>مراجعة الفيديو</h3>
-  <p>أدخل رمز الآيفون الذي تريد مشاهدة كاميرته:</p>
-  <input id="remoteId" placeholder="أدخل رمز CAMERA">
-  <button class="gold" style="width:100%" onclick="connectCamera()">اتصال بالكاميرا</button>
-  <video id="remoteVideo" autoplay playsinline controls></video>
-  <div class="row">
-   <button onclick="switchCamera(1)">CAMERA 01</button>
-   <button onclick="switchCamera(2)">CAMERA 02</button>
-  </div>
-  <div id="viewerStatus" class="status">غير متصل</div>
- </div>
+
+<header>MATCH <span>VAR</span> LIVE</header>
+
+<main>
+<h2>غرفة مراجعة الفيديو</h2>
+
+<div class="box">
+<h3>اختيار الجهاز</h3>
+<div class="row">
+<button onclick="cameraMode(1)">CAMERA 01</button>
+<button onclick="cameraMode(2)">CAMERA 02</button>
 </div>
-<footer>MATCH VAR LIVE © 2026</footer>
+<button style="width:100%;margin-top:10px" onclick="viewerMode()">شاشة المراجعة</button>
+</div>
+
+<div class="box hidden" id="cameraBox">
+<h3 id="cameraTitle"></h3>
+<p>رمز الكاميرا:</p>
+<div id="cameraId" class="status">جاري الاتصال...</div>
+<video id="local" autoplay muted playsinline></video>
+<div class="row">
+<button class="gold" onclick="startCamera()">تشغيل</button>
+<button onclick="stopCamera()">إيقاف</button>
+</div>
+<div id="cameraStatus" class="status"></div>
+</div>
+
+<div class="box hidden" id="viewerBox">
+<h3>مراجعة الفيديو</h3>
+<input id="remoteId" placeholder="أدخل رمز الكاميرا">
+<button class="gold" style="width:100%;margin-top:10px" onclick="connectCamera()">اتصال</button>
+<video id="remote" autoplay playsinline controls></video>
+<div id="viewerStatus" class="status">غير متصل</div>
+</div>
+</main>
+
 <script>
-let peer;
-let localStream;
-let activeCall;
-let cameraIds = {1:"",2:""};
-let selectedCamera = 1;
-let mode = "";
-function setMode(newMode, number) {
- mode = newMode;
- document.getElementById("cameraPanel").classList.toggle("hidden",newMode!=="camera");
- document.getElementById("viewerPanel").classList.toggle("hidden",newMode!=="viewer");
- if(newMode==="camera") {
-  selectedCamera=number;
-  document.getElementById("cameraTitle").textContent="CAMERA 0"+number;
-  initializePeer();
+let peer,stream,call;
+
+function createPeer(){
+ return new Promise((resolve,reject)=>{
+  if(peer && peer.open) return resolve(peer);
+  peer=new Peer();
+
+  peer.on('open',id=>{
+   document.getElementById('cameraId').textContent=id;
+   resolve(peer);
+  });
+
+  peer.on('call',c=>{
+   if(!stream){
+    c.close();
+    return;
+   }
+   c.answer(stream);
+  });
+
+  peer.on('error',e=>{
+   document.getElementById('cameraStatus').textContent=e.type;
+   reject(e);
+  });
+ });
+}
+
+async function cameraMode(n){
+ document.getElementById('cameraBox').classList.remove('hidden');
+ document.getElementById('viewerBox').classList.add('hidden');
+ document.getElementById('cameraTitle').textContent='CAMERA 0'+n;
+ document.getElementById('cameraId').textContent='جاري الاتصال...';
+ try{
+  await createPeer();
+ }catch(e){}
+}
+
+async function viewerMode(){
+ document.getElementById('viewerBox').classList.remove('hidden');
+ document.getElementById('cameraBox').classList.add('hidden');
+ try{
+  await createPeer();
+  document.getElementById('viewerStatus').textContent='جاهز للاتصال';
+ }catch(e){
+  document.getElementById('viewerStatus').textContent='تعذر الاتصال بالخادم';
  }
- if(newMode==="viewer") initializePeer();
 }
-function initializePeer() {
- if(peer) return;
- peer = new Peer();
- peer.on("open", id => {
-  if(mode==="camera") {
-   cameraIds[selectedCamera]=id;
-   document.getElementById("myId").textContent=id;
-   document.getElementById("cameraStatus").textContent="جاهز للاتصال";
-  }
- });
- peer.on("call", call => {
-  if(!localStream) return;
-  call.answer(localStream);
- });
- peer.on("error", error => {
-  alert("مشكلة في الاتصال: "+error.type);
- });
-}
-async function startCamera() {
- try {
-  localStream = await navigator.mediaDevices.getUserMedia({
+
+async function startCamera(){
+ try{
+  await createPeer();
+  stream=await navigator.mediaDevices.getUserMedia({
    audio:false,
    video:{
-    facingMode:"environment",
+    facingMode:'environment',
     width:{ideal:1920},
     height:{ideal:1080},
-    frameRate:{ideal:30,max:30}
+    frameRate:{ideal:30}
    }
   });
-  document.getElementById("localVideo").srcObject=localStream;
-  document.getElementById("cameraStatus").textContent="الكاميرا تعمل";
- } catch(e) {
-  alert("تعذر تشغيل الكاميرا. تأكد من صلاحية الكاميرا وأن الموقع يعمل عبر HTTPS.");
+  document.getElementById('local').srcObject=stream;
+  document.getElementById('cameraStatus').textContent='الكاميرا تعمل';
+ }catch(e){
+  alert('تعذر تشغيل الكاميرا: '+e.message);
  }
 }
-function stopCamera() {
- if(localStream) {
-  localStream.getTracks().forEach(track=>track.stop());
-  localStream=null;
-  document.getElementById("localVideo").srcObject=null;
-  document.getElementById("cameraStatus").textContent="الكاميرا متوقفة";
+
+function stopCamera(){
+ if(stream) stream.getTracks().forEach(t=>t.stop());
+ stream=null;
+ document.getElementById('local').srcObject=null;
+ document.getElementById('cameraStatus').textContent='الكاميرا متوقفة';
+}
+
+async function connectCamera(){
+ const id=document.getElementById('remoteId').value.trim();
+ if(!id) return alert('أدخل رمز الكاميرا');
+
+ try{
+  await createPeer();
+  if(call) call.close();
+
+  document.getElementById('viewerStatus').textContent='جاري الاتصال...';
+
+  call=peer.call(id,null);
+
+  if(!call){
+   document.getElementById('viewerStatus').textContent='تعذر بدء الاتصال';
+   return;
+  }
+
+  call.on('stream',s=>{
+   document.getElementById('remote').srcObject=s;
+   document.getElementById('viewerStatus').textContent='متصل بالكاميرا';
+  });
+
+  call.on('close',()=>{
+   document.getElementById('viewerStatus').textContent='انقطع الاتصال';
+  });
+
+  call.on('error',e=>{
+   document.getElementById('viewerStatus').textContent='خطأ: '+e;
+  });
+
+ }catch(e){
+  document.getElementById('viewerStatus').textContent='فشل الاتصال: '+e.message;
  }
-}
-function connectCamera() {
- const id=document.getElementById("remoteId").value.trim();
- if(!id) return alert("أدخل رمز الكاميرا أولاً");
- if(activeCall) activeCall.close();
- const call=peer.call(id,new MediaStream());
- activeCall=call;
- call.on("stream",stream=>{
-  document.getElementById("remoteVideo").srcObject=stream;
-  document.getElementById("viewerStatus").textContent="متصل بالكاميرا";
- });
- call.on("close",()=>{
-  document.getElementById("viewerStatus").textContent="انقطع الاتصال";
- });
- document.getElementById("viewerStatus").textContent="جاري الاتصال...";
-}
-function switchCamera(number) {
- selectedCamera=number;
- document.getElementById("viewerStatus").textContent=
- "اختر رمز CAMERA 0"+number+" ثم اضغط اتصال";
- document.getElementById("remoteId").focus();
 }
 </script>
 </body>
