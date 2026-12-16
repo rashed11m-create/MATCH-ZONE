@@ -2,245 +2,153 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MATCH VAR LIVE</title>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-body {
-    background: #080808;
-    color: white;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-}
-header {
-    padding: 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #242424;
-}
-.logo {
-    font-size: 21px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-.logo span {
-    color: #d6ad55;
-}
-.status {
-    color: #aaa;
-    font-size: 12px;
-}
-.container {
-    max-width: 1000px;
-    margin: auto;
-    padding: 25px 16px;
-}
-.title {
-    margin-bottom: 20px;
-}
-.title h1 {
-    font-size: 25px;
-    margin-bottom: 8px;
-}
-.title p {
-    color: #888;
-    font-size: 13px;
-}
-.screen {
-    background: #151515;
-    border: 1px solid #333;
-    border-radius: 14px;
-    overflow: hidden;
-}
-.screen-top {
-    display: flex;
-    justify-content: space-between;
-    padding: 15px;
-    border-bottom: 1px solid #333;
-    font-size: 13px;
-}
-.live {
-    color: #ff4545;
-}
-video {
-    width: 100%;
-    aspect-ratio: 16/9;
-    background: #000;
-    display: block;
-    object-fit: contain;
-}
-.camera-buttons {
-    display: flex;
-    gap: 10px;
-    padding: 15px;
-}
-button {
-    border: 1px solid #444;
-    background: #202020;
-    color: white;
-    padding: 13px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-}
-.camera-buttons button {
-    flex: 1;
-}
-button.active {
-    background: #d6ad55;
-    color: #080808;
-    border-color: #d6ad55;
-    font-weight: bold;
-}
-.controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 15px;
-}
-.controls button {
-    flex: 1;
-}
-.tools {
-    margin-top: 20px;
-    background: #151515;
-    border: 1px solid #292929;
-    border-radius: 12px;
-    padding: 18px;
-}
-.tools h3 {
-    font-size: 15px;
-    margin-bottom: 15px;
-}
-.tools-row {
-    display: flex;
-    gap: 10px;
-}
-.tools-row button {
-    flex: 1;
-}
-.speed {
-    margin-top: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #aaa;
-    font-size: 13px;
-}
-select {
-    background: #222;
-    color: white;
-    padding: 9px;
-    border: 1px solid #444;
-    border-radius: 7px;
-}
-footer {
-    text-align: center;
-    color: #555;
-    padding: 30px;
-    font-size: 11px;
-}
-@media(max-width:500px) {
-    .logo { font-size: 16px; }
-    .controls { flex-wrap: wrap; }
-    .controls button { min-width: 40%; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:white;font-family:Arial}
+header{padding:20px;border-bottom:1px solid #292929;display:flex;justify-content:space-between}
+.logo{font-size:20px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#d6ad55}
+.container{max-width:850px;margin:auto;padding:22px 15px}
+h2{font-size:22px}
+p{color:#999;font-size:13px}
+.panel{background:#151515;border:1px solid #333;border-radius:13px;padding:16px;margin-top:16px}
+input{width:100%;padding:13px;background:#222;border:1px solid #444;border-radius:8px;color:white;margin:8px 0}
+button{background:#222;border:1px solid #555;color:white;padding:13px;border-radius:8px;cursor:pointer}
+button.active,.gold{background:#d6ad55;color:#080808;border-color:#d6ad55}
+.row{display:flex;gap:9px;margin-top:12px}
+.row button{flex:1}
+video{width:100%;background:#000;aspect-ratio:16/9;object-fit:contain;border-radius:8px;margin-top:12px}
+#myId{direction:ltr;color:#d6ad55;font-size:16px;word-break:break-all}
+.status{color:#d6ad55;font-size:13px;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;color:#555;padding:30px;font-size:11px}
 </style>
 </head>
 <body>
 <header>
-    <div class="logo">MATCH <span>VAR</span> LIVE</div>
-    <div class="status">SYSTEM READY</div>
+ <div class="logo">MATCH <span>VAR</span> LIVE</div>
+ <div style="color:#aaa;font-size:12px">SYSTEM</div>
 </header>
-<main class="container">
-    <div class="title">
-        <h1>غرفة مراجعة الفيديو</h1>
-        <p>نظام مراجعة لقطات المباراة</p>
-    </div>
-    <section class="screen">
-        <div class="screen-top">
-            <span id="cameraName">CAMERA 01</span>
-            <span class="live">● LIVE</span>
-        </div>
-        <video id="video" controls playsinline></video>
-        <div class="camera-buttons">
-            <button class="active" id="cam1" onclick="selectCamera(1)">
-                CAMERA 01
-            </button>
-            <button id="cam2" onclick="selectCamera(2)">
-                CAMERA 02
-            </button>
-        </div>
-    </section>
-    <section class="controls">
-        <button onclick="videoElement.play()">▶ تشغيل</button>
-        <button onclick="videoElement.pause()">Ⅱ إيقاف</button>
-        <button onclick="rewind()">↶ رجوع 5 ثوانٍ</button>
-        <button onclick="forward()">↷ تقديم 5 ثوانٍ</button>
-    </section>
-    <section class="tools">
-        <h3>أدوات المراجعة</h3>
-        <div class="tools-row">
-            <button onclick="slowMotion()">Slow Motion</button>
-            <button onclick="normalSpeed()">Normal Speed</button>
-            <button onclick="videoElement.requestFullscreen()">⛶ ملء الشاشة</button>
-        </div>
-        <div class="speed">
-            <span>سرعة الفيديو</span>
-            <select id="speed" onchange="changeSpeed()">
-                <option value="0.25">0.25x</option>
-                <option value="0.5">0.5x</option>
-                <option value="0.75">0.75x</option>
-                <option value="1" selected>1x</option>
-            </select>
-        </div>
-    </section>
-</main>
-<footer>
-    MATCH VAR LIVE © 2026
-</footer>
+<div class="container">
+ <h2>غرفة التحكم</h2>
+ <p>نظام البث ومراجعة لقطات المباراة</p>
+ <div class="panel">
+  <h3>اختيار الجهاز</h3>
+  <div class="row">
+   <button onclick="setMode('camera',1)">آيفون — CAMERA 01</button>
+   <button onclick="setMode('camera',2)">آيفون — CAMERA 02</button>
+  </div>
+  <button style="width:100%;margin-top:10px" onclick="setMode('viewer')">آيباد — شاشة المراجعة</button>
+ </div>
+ <div id="cameraPanel" class="panel hidden">
+  <h3 id="cameraTitle">CAMERA 01</h3>
+  <p>رمز الكاميرا لمشاركته مع الآيباد:</p>
+  <div id="myId">جاري الاتصال...</div>
+  <video id="localVideo" autoplay muted playsinline></video>
+  <div class="row">
+   <button class="gold" onclick="startCamera()">تشغيل الكاميرا</button>
+   <button onclick="stopCamera()">إيقاف الكاميرا</button>
+  </div>
+  <div id="cameraStatus" class="status">بانتظار التشغيل</div>
+ </div>
+ <div id="viewerPanel" class="panel hidden">
+  <h3>مراجعة الفيديو</h3>
+  <p>أدخل رمز الآيفون الذي تريد مشاهدة كاميرته:</p>
+  <input id="remoteId" placeholder="أدخل رمز CAMERA">
+  <button class="gold" style="width:100%" onclick="connectCamera()">اتصال بالكاميرا</button>
+  <video id="remoteVideo" autoplay playsinline controls></video>
+  <div class="row">
+   <button onclick="switchCamera(1)">CAMERA 01</button>
+   <button onclick="switchCamera(2)">CAMERA 02</button>
+  </div>
+  <div id="viewerStatus" class="status">غير متصل</div>
+ </div>
+</div>
+<footer>MATCH VAR LIVE © 2026</footer>
 <script>
-const videoElement = document.getElementById("video");
-let currentCamera = 1;
-function selectCamera(number) {
-    currentCamera = number;
-    document.getElementById("cameraName").textContent =
-        "CAMERA 0" + number;
-    document.getElementById("cam1").classList.toggle(
-        "active", number === 1
-    );
-    document.getElementById("cam2").classList.toggle(
-        "active", number === 2
-    );
+let peer;
+let localStream;
+let activeCall;
+let cameraIds = {1:"",2:""};
+let selectedCamera = 1;
+let mode = "";
+function setMode(newMode, number) {
+ mode = newMode;
+ document.getElementById("cameraPanel").classList.toggle("hidden",newMode!=="camera");
+ document.getElementById("viewerPanel").classList.toggle("hidden",newMode!=="viewer");
+ if(newMode==="camera") {
+  selectedCamera=number;
+  document.getElementById("cameraTitle").textContent="CAMERA 0"+number;
+  initializePeer();
+ }
+ if(newMode==="viewer") initializePeer();
 }
-function rewind() {
-    videoElement.currentTime = Math.max(
-        0, videoElement.currentTime - 5
-    );
+function initializePeer() {
+ if(peer) return;
+ peer = new Peer();
+ peer.on("open", id => {
+  if(mode==="camera") {
+   cameraIds[selectedCamera]=id;
+   document.getElementById("myId").textContent=id;
+   document.getElementById("cameraStatus").textContent="جاهز للاتصال";
+  }
+ });
+ peer.on("call", call => {
+  if(!localStream) return;
+  call.answer(localStream);
+ });
+ peer.on("error", error => {
+  alert("مشكلة في الاتصال: "+error.type);
+ });
 }
-function forward() {
-    if (Number.isFinite(videoElement.duration)) {
-        videoElement.currentTime = Math.min(
-            videoElement.duration,
-            videoElement.currentTime + 5
-        );
-    }
+async function startCamera() {
+ try {
+  localStream = await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{
+    facingMode:"environment",
+    width:{ideal:1920},
+    height:{ideal:1080},
+    frameRate:{ideal:30,max:30}
+   }
+  });
+  document.getElementById("localVideo").srcObject=localStream;
+  document.getElementById("cameraStatus").textContent="الكاميرا تعمل";
+ } catch(e) {
+  alert("تعذر تشغيل الكاميرا. تأكد من صلاحية الكاميرا وأن الموقع يعمل عبر HTTPS.");
+ }
 }
-function slowMotion() {
-    videoElement.playbackRate = 0.5;
-    document.getElementById("speed").value = "0.5";
+function stopCamera() {
+ if(localStream) {
+  localStream.getTracks().forEach(track=>track.stop());
+  localStream=null;
+  document.getElementById("localVideo").srcObject=null;
+  document.getElementById("cameraStatus").textContent="الكاميرا متوقفة";
+ }
 }
-function normalSpeed() {
-    videoElement.playbackRate = 1;
-    document.getElementById("speed").value = "1";
+function connectCamera() {
+ const id=document.getElementById("remoteId").value.trim();
+ if(!id) return alert("أدخل رمز الكاميرا أولاً");
+ if(activeCall) activeCall.close();
+ const call=peer.call(id,new MediaStream());
+ activeCall=call;
+ call.on("stream",stream=>{
+  document.getElementById("remoteVideo").srcObject=stream;
+  document.getElementById("viewerStatus").textContent="متصل بالكاميرا";
+ });
+ call.on("close",()=>{
+  document.getElementById("viewerStatus").textContent="انقطع الاتصال";
+ });
+ document.getElementById("viewerStatus").textContent="جاري الاتصال...";
 }
-function changeSpeed() {
-    videoElement.playbackRate =
-        Number(document.getElementById("speed").value);
+function switchCamera(number) {
+ selectedCamera=number;
+ document.getElementById("viewerStatus").textContent=
+ "اختر رمز CAMERA 0"+number+" ثم اضغط اتصال";
+ document.getElementById("remoteId").focus();
 }
 </script>
 </body>
